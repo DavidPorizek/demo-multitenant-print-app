@@ -37,10 +37,39 @@ public sealed class JobService(
             CreatedAt = DateTime.UtcNow
         };
 
+
         await printJobRepository.AddAsync(job, cancellationToken);
         await printJobRepository.SaveChangesAsync(cancellationToken);
 
+        _ = Task.Run(async () => await RenderPreviewAsync(job.Id));
+
         return Map(job);
+    }
+
+    private async Task RenderPreviewAsync(long jobId)
+    {
+        await Task.Delay(2000);
+
+        var tenantId = tenantContext.TenantId;
+
+        Console.WriteLine($"Starting preview rendering for job {jobId} in tenant {tenantId}");
+
+        var process = new System.Diagnostics.Process
+        {
+            StartInfo = new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = "dotnet",
+                Arguments = $"run --project PreviewRenderer --tenantId {tenantId} --jobId {jobId}",
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false
+            }
+        };
+        
+        process.Start();
+        await process.WaitForExitAsync();
+
+        Console.WriteLine($"Finished preview rendering for job {jobId} in tenant {tenantId}");
     }
 
     public async Task<PagedResponse<JobResponse>> ListAsync(
