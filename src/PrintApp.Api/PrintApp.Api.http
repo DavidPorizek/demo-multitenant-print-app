@@ -1,0 +1,27 @@
+@PrintApp.Api_HostAddress = http://localhost:8080
+@TenantId = 123e4567-e89b-12d3-a456-426614174000
+
+GET {{PrintApp.Api_HostAddress}}/api/jobs
+x-tenant-id: {{TenantId}}
+Accept: application/json
+
+###
+
+GET {{PrintApp.Api_HostAddress}}/api/jobs/1
+x-tenant-id: {{TenantId}}
+Accept: application/json
+
+###
+
+POST {{PrintApp.Api_HostAddress}}/api/jobs
+x-tenant-id: {{TenantId}}
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "printerId": 1,
+  "title": "Quarterly Report",
+  "pages": 25
+}
+
+###

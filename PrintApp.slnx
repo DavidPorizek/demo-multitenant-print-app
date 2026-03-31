@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PrintApp.Api/PrintApp.Api.csproj" />
+  </Folder>
+</Solution>
