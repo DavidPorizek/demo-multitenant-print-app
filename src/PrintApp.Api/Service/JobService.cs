@@ -54,22 +54,41 @@ public sealed class JobService(
 
         Console.WriteLine($"Starting preview rendering for job {jobId} in tenant {tenantId}");
 
+        var executableName = "PreviewRenderer".AppendExecutableExtension();
+        var executablePath = "renderers\\" + executableName;
+
         var process = new System.Diagnostics.Process
         {
             StartInfo = new System.Diagnostics.ProcessStartInfo
             {
-                FileName = "dotnet",
-                Arguments = $"run --project PreviewRenderer --tenantId {tenantId} --jobId {jobId}",
+                FileName = executablePath,
+                Arguments = $"--tenantId {tenantId} --jobId {jobId}",
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 UseShellExecute = false
             }
         };
-        
+
         process.Start();
-        await process.WaitForExitAsync();
+        await process.WaitForExitAsync().ConfigureAwait(true);
 
         Console.WriteLine($"Finished preview rendering for job {jobId} in tenant {tenantId}");
+    }
+
+    private static string AppendExecutableExtension(this string fileName)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return fileName + ".exe";
+        }
+        else if (OperatingSystem.IsLinux())
+        {
+            return fileName;
+        }
+        else
+        {
+            return fileName + ".exe";
+        }
     }
 
     public async Task<PagedResponse<JobResponse>> ListAsync(
